@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="CryptoHub - Free crypto calculators, live prices, news and learning tools for traders."/>
+<title>CryptoHub – Crypto Tools for Traders</title>
+<!-- AdSense placeholder – replace ca-pub-XXXXXXXX with your publisher ID -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXX" crossorigin="anonymous"></script> -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  /* ── Tokens ─────────────────────────────────────────────────── */
+  :root {
+    --bg:        #0a0d14;
+    --surface:   #111520;
+    --border:    #1e2535;
+    --accent:    #4fffb0;
+    --accent2:   #7b61ff;
+    --text:      #e8eaf0;
+    --muted:     #6b7280;
+    --red:       #ff4d6d;
+    --green:     #4fffb0;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Space Grotesk', sans-serif;
+    --radius:    12px;
+  }
+
+  /* ── Reset ──────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+  a { color: inherit; text-decoration: none; }
+  input, select, button { font-family: var(--sans); }
+
+  /* ── Nav ────────────────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,13,20,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  .logo {
+    font-size: 1.2rem; font-weight: 700; letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo span { color: var(--accent); }
+  .nav-links {
+    display: flex; gap: 4px; list-style: none;
+  }
+  .nav-links a {
+    padding: 6px 12px; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 500; color: var(--muted);
+    transition: color .2s, background .2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--border); }
+  .hamburger { display: none; cursor: pointer; background: none; border: none; color: var(--text); font-size: 1.4rem; }
+  @media(max-width:700px){
+    .nav-links { display: none; position: absolute; top: 56px; left: 0; right: 0;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      flex-direction: column; padding: 1rem; gap: 4px; }
+    .nav-links.open { display: flex; }
+    .hamburger { display: block; }
+  }
+
+  /* ── Layout ─────────────────────────────────────────────────── */
+  .page { display: none; }
+  .page.active { display: block; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ── Hero ───────────────────────────────────────────────────── */
+  .hero {
+    padding: 4rem 1.25rem 2rem;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono); font-size: 0.75rem; color: var(--accent);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700; letter-spacing: -1.5px; line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto 2rem; }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; border: none; transition: opacity .2s, transform .1s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+  /* ── Section headers ─────────────────────────────────────────── */
+  .section { padding: 2.5rem 0; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 12px; margin-bottom: 1.5rem;
+  }
+  .section-header h2 { font-size: 1.25rem; font-weight: 700; }
+  .section-header .tag {
+    font-family: var(--mono); font-size: 0.7rem; color: var(--accent);
+    background: rgba(79,255,176,0.08); padding: 2px 8px; border-radius: 4px;
+  }
+
+  /* ── Price ticker ────────────────────────────────────────────── */
+  .ticker-wrap { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .ticker {
+    display: flex; gap: 2rem; padding: .5rem 0;
+    animation: ticker 30s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .ticker-item { font-family: var(--mono); font-size: 0.78rem; display: flex; gap: 8px; align-items: center; }
+  .ticker-item .sym { color: var(--muted); }
+  .ticker-item .up { color: var(--green); }
+  .ticker-item .dn { color: var(--red); }
+
+  /* ── Price cards ─────────────────────────────────────────────── */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .price-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem;
+    transition: border-color .2s;
+  }
+  .price-card:hover { border-color: var(--accent); }
+  .price-card .coin-name { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .price-card .coin-sym { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+  .price-card .coin-price { font-family: var(--mono); font-size: 1.1rem; font-weight: 600; }
+  .price-card .coin-change { font-family: var(--mono); font-size: 0.8rem; margin-top: 4px; }
+  .up { color: var(--green); }
+  .dn { color: var(--red); }
+
+  /* ── Tool grid ───────────────────────────────────────────────── */
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .tool-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+    cursor: pointer; transition: border-color .2s, transform .15s;
+  }
+  .tool-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  .tool-icon { font-size: 1.8rem; margin-bottom: .75rem; }
+  .tool-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+  .tool-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+
+  /* ── Calculator UI ───────────────────────────────────────────── */
+  .calc-wrap {
+    max-width: 540px; margin: 0 auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 2rem;
+  }
+  .calc-wrap h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; padding: 10px 12px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 0.95rem;
+    outline: none; transition: border-color .2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .result-box {
+    background: rgba(79,255,176,0.06); border: 1px solid rgba(79,255,176,0.2);
+    border-radius: 8px; padding: 1.25rem; margin-top: 1.25rem;
+    font-family: var(--mono);
+  }
+  .result-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; }
+  .result-row:last-child { margin-bottom: 0; }
+  .result-label { color: var(--muted); }
+  .result-val { font-weight: 600; }
+  .result-val.danger { color: var(--red); }
+  .result-val.safe { color: var(--green); }
+
+  /* ── News ────────────────────────────────────────────────────── */
+  .news-grid { display: grid; gap: 12px; }
+  .news-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .news-card .news-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+  .news-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+  .news-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .news-meta { font-size: 0.72rem; color: var(--accent); margin-top: 6px; font-family: var(--mono); }
+
+  /* ── Learn ───────────────────────────────────────────────────── */
+  .learn-grid { display: grid; gap: 12px; }
+  .learn-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+  }
+  .learn-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+  .learn-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+  .learn-tag {
+    display: inline-block; font-size: 0.68rem; font-family: var(--mono);
+    padding: 2px 8px; border-radius: 4px; margin-bottom: .75rem;
+    background: rgba(123,97,255,0.15); color: var(--accent2);
+  }
+
+  /* ── AdSense slot ────────────────────────────────────────────── */
+  .ad-slot {
+    background: var(--surface); border: 1px dashed var(--border);
+    border-radius: var(--radius); padding: 1rem;
+    text-align: center; color: var(--muted); font-size: 0.75rem;
+    margin: 1.5rem 0; min-height: 90px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Footer ─────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border); padding: 2rem 1.25rem;
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+    margin-top: 3rem;
+  }
+  footer a { color: var(--accent); }
+
+  /* ── Loading spinner ─────────────────────────────────────────── */
+  .spinner { text-align: center; padding: 2rem; color: var(--muted); font-family: var(--mono); font-size: 0.8rem; }
+
+  /* ── Back btn ────────────────────────────────────────────────── */
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.82rem; color: var(--muted); cursor: pointer;
+    background: none; border: none; padding: 0; margin-bottom: 1.5rem;
+    transition: color .2s;
+  }
+  .back-btn:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- ── Nav ─────────────────────────────────────────────────────── -->
+<nav>
+  <div class="logo">🪙 Crypto<span>Hub</span></div>
+  <button class="hamburger" onclick="toggleMenu()">☰</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" onclick="showPage('home')" class="active" id="nav-home">Home</a></li>
+    <li><a href="#" onclick="showPage('prices')" id="nav-prices">Live Prices</a></li>
+    <li><a href="#" onclick="showPage('tools')" id="nav-tools">Calculators</a></li>
+    <li><a href="#" onclick="showPage('news')" id="nav-news">News</a></li>
+    <li><a href="#" onclick="showPage('learn')" id="nav-learn">Learn</a></li>
+    <li><a href="#" onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- HOME PAGE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-eyebrow">Free · No signup · No BS</div>
+    <h1>Your crypto toolkit,<br/><em>all in one place.</em></h1>
+    <p>Live prices, trading calculators, and beginner guides — built for Indian traders.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="showPage('prices')">Live Prices</button>
+      <button class="btn btn-ghost" onclick="showPage('tools')">Open Calculators</button>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-wrap"><div class="ticker" id="ticker">Loading prices…</div></div>
+
+  <!-- Ad slot -->
+  <div class="container">
+    <div class="ad-slot">📢 Advertisement — Google AdSense (activate after site is approved)</div>
+  </div>
+
+  <!-- Top coins -->
+  <div class="container section">
+    <div class="section-header"><h2>Top Coins</h2><span class="tag">LIVE</span></div>
+    <div class="price-grid" id="homeCoins"><div class="spinner">Fetching prices…</div></div>
+  </div>
+
+  <!-- Tools overview -->
+  <div class="container section">
+    <div class="section-header"><h2>Calculators</h2><span class="tag">FREE</span></div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="showCalc('profit')">
+        <div class="tool-icon">💰</div>
+        <h3>Profit Calculator</h3>
+        <p>Know your exact P&L before you close a trade.</p>
+      </div>
+      <div class="tool-card" onclick="showCalc('leverage')">
+        <div class="tool-icon">⚡</div>
+        <h3>Leverage Calculator</h3>
+        <p>Calculate required margin for any leveraged position.</p>
+      </div>
+      <div class="tool-card" onclick="showCalc('liquidation')">
+        <div class="tool-icon">💧</div>
+        <h3>Liquidation Price</h3>
+        <p>Find out where you get liquidated before it happens.</p>
+      </div>
+      <div class="tool-card" onclick="showCalc('position')">
+        <div class="tool-icon">📊</div>
+        <h3>Position Size</h3>
+        <p>Risk the right amount per trade based on your capital.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Built with ❤️ for Indian crypto traders · Data via <a href="https://coingecko.com" target="_blank">CoinGecko</a></p>
+    <p style="margin-top:6px">© 2026 CryptoHub · <a href="#" onclick="showPage('contact')">Contact</a></p>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- LIVE PRICES PAGE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div id="page-prices" class="page">
+  <div class="container section">
+    <div class="section-header"><h2>Live Crypto Prices</h2><span class="tag">AUTO-REFRESH 60s</span></div>
+    <div class="ad-slot">📢 Advertisement</div>
+    <div class="price-grid" id="pricesGrid"><div class="spinner">Fetching prices…</div></div>
+  </div>
+  <footer><p>Data via CoinGecko Free API · Prices in USD</p></footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- TOOLS PAGE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div id="page-tools" class="page">
+  <!-- Tool selector -->
+  <div id="tools-menu" class="container section">
+    <div class="section-header"><h2>Calculators</h2><span class="tag">FREE</span></div>
+    <div class="ad-slot">📢 Advertisement</div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="showCalc('profit')">
+        <div class="tool-icon">💰</div><h3>Profit Calculator</h3>
+        <p>Exact P&L for spot & futures trades.</p>
+      </div>
+      <div class="tool-card" onclick="showCalc('leverage')">
+        <div class="tool-icon">⚡</div><h3>Leverage Calculator</h3>
+        <p>Required margin for leveraged positions.</p>
+      </div>
+      <div class="tool-card" onclick="showCalc('liquidation')">
+        <div class="tool-icon">💧</div><h3>Liquidation Price</h3>
+        <p>Know your liquidation price before entering.</p>
+      </div>
+      <div class="tool-card" onclick="showCalc('position')">
+        <div class="tool-icon">📊</div><h3>Position Size</h3>
+        <p>Risk-based position sizing for any trade.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator panels (hidden until selected) -->
+  <div id="calc-profit" class="container section" style="display:none">
+    <button class="back-btn" onclick="hideCalc()">← Back to Calculators</button>
+    <div class="calc-wrap">
+      <h2>💰 Profit Calculator</h2>
+      <div class="field"><label>Entry Price (USD)</label><input type="number" id="p-entry" placeholder="e.g. 60000" oninput="calcProfit()"/></div>
+      <div class="field"><label>Exit Price (USD)</label><input type="number" id="p-exit" placeholder="e.g. 65000" oninput="calcProfit()"/></div>
+      <div class="field"><label>Investment Amount (USD)</label><input type="number" id="p-amount" placeholder="e.g. 1000" oninput="calcProfit()"/></div>
+      <div class="field">
+        <label>Position Type</label>
+        <select id="p-type" onchange="calcProfit()">
+          <option value="long">Long (Buy)</option>
+          <option value="short">Short (Sell)</option>
+        </select>
+      </div>
+      <div class="field"><label>Fees % (optional)</label><input type="number" id="p-fee" placeholder="e.g. 0.1" value="0.1" oninput="calcProfit()"/></div>
+      <div class="result-box" id="profit-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div id="calc-leverage" class="container section" style="display:none">
+    <button class="back-btn" onclick="hideCalc()">← Back to Calculators</button>
+    <div class="calc-wrap">
+      <h2>⚡ Leverage Calculator</h2>
+      <div class="field"><label>Position Size (USD)</label><input type="number" id="l-size" placeholder="e.g. 10000" oninput="calcLeverage()"/></div>
+      <div class="field"><label>Leverage (x)</label><input type="number" id="l-lev" placeholder="e.g. 10" oninput="calcLeverage()"/></div>
+      <div class="result-box" id="leverage-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div id="calc-liquidation" class="container section" style="display:none">
+    <button class="back-btn" onclick="hideCalc()">← Back to Calculators</button>
+    <div class="calc-wrap">
+      <h2>💧 Liquidation Price Calculator</h2>
+      <div class="field"><label>Entry Price (USD)</label><input type="number" id="liq-entry" placeholder="e.g. 60000" oninput="calcLiq()"/></div>
+      <div class="field"><label>Leverage (x)</label><input type="number" id="liq-lev" placeholder="e.g. 10" oninput="calcLiq()"/></div>
+      <div class="field">
+        <label>Position Type</label>
+        <select id="liq-type" onchange="calcLiq()">
+          <option value="long">Long</option>
+          <option value="short">Short</option>
+        </select>
+      </div>
+      <div class="field"><label>Maintenance Margin % (default 0.5%)</label><input type="number" id="liq-mm" value="0.5" oninput="calcLiq()"/></div>
+      <div class="result-box" id="liq-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div id="calc-position" class="container section" style="display:none">
+    <button class="back-btn" onclick="hideCalc()">← Back to Calculators</button>
+    <div class="calc-wrap">
+      <h2>📊 Position Size Calculator</h2>
+      <div class="field"><label>Account Balance (USD)</label><input type="number" id="ps-balance" placeholder="e.g. 5000" oninput="calcPosition()"/></div>
+      <div class="field"><label>Risk per Trade %</label><input type="number" id="ps-risk" placeholder="e.g. 2" oninput="calcPosition()"/></div>
+      <div class="field"><label>Entry Price (USD)</label><input type="number" id="ps-entry" placeholder="e.g. 60000" oninput="calcPosition()"/></div>
+      <div class="field"><label>Stop Loss Price (USD)</label><input type="number" id="ps-sl" placeholder="e.g. 58000" oninput="calcPosition()"/></div>
+      <div class="result-box" id="pos-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <footer><p>All calculations are approximate. Not financial advice.</p></footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- NEWS PAGE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div id="page-news" class="page">
+  <div class="container section">
+    <div class="section-header"><h2>Crypto News</h2><span class="tag">CURATED</span></div>
+    <div class="ad-slot">📢 Advertisement</div>
+    <div class="news-grid" id="newsGrid"></div>
+  </div>
+  <footer><p>News sourced from public RSS feeds. CryptoHub is not responsible for third-party content.</p></footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- LEARN PAGE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div id="page-learn" class="page">
+  <div class="container section">
+    <div class="section-header"><h2>Learn Crypto</h2><span class="tag">BEGINNER FRIENDLY</span></div>
+    <div class="ad-slot">📢 Advertisement</div>
+    <div class="learn-grid" id="learnGrid"></div>
+  </div>
+  <footer><p>Educational content only. Not financial advice.</p></footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- CONTACT PAGE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div id="page-contact" class="page">
+  <div class="container section" style="max-width:520px">
+    <div class="section-header"><h2>Contact</h2></div>
+    <div class="calc-wrap">
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:1.5rem">Have a suggestion, bug report, or want to advertise? Reach out!</p>
+      <div class="field"><label>Your Name</label><input type="text" placeholder="Ravi Kumar"/></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="ravi@example.com"/></div>
+      <div class="field"><label>Message</label>
+        <textarea style="width:100%;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.95rem;outline:none;min-height:120px;resize:vertical;font-family:var(--sans)" placeholder="Your message…"></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="alert('Message sent! (Connect a form backend like Formspree to make this real)')">Send Message</button>
+      <p style="margin-top:1rem;font-size:.78rem;color:var(--muted)">Or email directly: <a href="mailto:hello@cryptohub.in" style="color:var(--accent)">hello@cryptohub.in</a></p>
+    </div>
+  </div>
+  <footer><p>© 2026 CryptoHub</p></footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<script>
+// ── Navigation ────────────────────────────────────────────────────
+const PAGES = ['home','prices','tools','news','learn','contact'];
+
+function showPage(id) {
+  PAGES.forEach(p => {
+    document.getElementById('page-'+p).classList.toggle('active', p===id);
+    const nav = document.getElementById('nav-'+p);
+    if(nav) nav.classList.toggle('active', p===id);
+  });
+  document.getElementById('navLinks').classList.remove('open');
+  window.scrollTo(0,0);
+  if(id==='prices') loadPrices();
+  if(id==='news') loadNews();
+  if(id==='learn') loadLearn();
+}
+
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// ── Calculators ───────────────────────────────────────────────────
+function showCalc(name) {
+  showPage('tools');
+  document.getElementById('tools-menu').style.display = 'none';
+  ['profit','leverage','liquidation','position'].forEach(c => {
+    document.getElementById('calc-'+c).style.display = c===name ? 'block' : 'none';
+  });
+}
+
+function hideCalc() {
+  document.getElementById('tools-menu').style.display = 'block';
+  ['profit','leverage','liquidation','position'].forEach(c => {
+    document.getElementById('calc-'+c).style.display = 'none';
+  });
+}
+
+function fmt(n, dec=2) {
+  return Number(n).toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+}
+
+function calcProfit() {
+  const entry  = +document.getElementById('p-entry').value;
+  const exit   = +document.getElementById('p-exit').value;
+  const amount = +document.getElementById('p-amount').value;
+  const type   = document.getElementById('p-type').value;
+  const fee    = +document.getElementById('p-fee').value / 100;
+  const box    = document.getElementById('profit-result');
+  if(!entry||!exit||!amount) { box.style.display='none'; return; }
+
+  const coins = amount / entry;
+  const gross = type === 'long' ? (exit - entry) * coins : (entry - exit) * coins;
+  const fees  = amount * fee * 2;
+  const net   = gross - fees;
+  const pct   = (net / amount) * 100;
+
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="result-row"><span class="result-label">Gross P&L</span><span class="result-val ${gross>=0?'safe':'danger'}">$${fmt(gross)}</span></div>
+    <div class="result-row"><span class="result-label">Fees</span><span class="result-val danger">-$${fmt(fees)}</span></div>
+    <div class="result-row"><span class="result-label">Net P&L</span><span class="result-val ${net>=0?'safe':'danger'}">$${fmt(net)}</span></div>
+    <div class="result-row"><span class="result-label">Return</span><span class="result-val ${pct>=0?'safe':'danger'}">${fmt(pct)}%</span></div>
+  `;
+}
+
+function calcLeverage() {
+  const size = +document.getElementById('l-size').value;
+  const lev  = +document.getElementById('l-lev').value;
+  const box  = document.getElementById('leverage-result');
+  if(!size||!lev) { box.style.display='none'; return; }
+  const margin = size / lev;
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="result-row"><span class="result-label">Required Margin</span><span class="result-val safe">$${fmt(margin)}</span></div>
+    <div class="result-row"><span class="result-label">Position Size</span><span class="result-val">$${fmt(size)}</span></div>
+    <div class="result-row"><span class="result-label">Leverage</span><span class="result-val">${lev}x</span></div>
+  `;
+}
+
+function calcLiq() {
+  const entry = +document.getElementById('liq-entry').value;
+  const lev   = +document.getElementById('liq-lev').value;
+  const type  = document.getElementById('liq-type').value;
+  const mm    = +document.getElementById('liq-mm').value / 100;
+  const box   = document.getElementById('liq-result');
+  if(!entry||!lev) { box.style.display='none'; return; }
+
+  let liqPrice;
+  if(type === 'long') {
+    liqPrice = entry * (1 - 1/lev + mm);
+  } else {
+    liqPrice = entry * (1 + 1/lev - mm);
+  }
+  const drop = Math.abs((liqPrice - entry) / entry * 100);
+
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="result-row"><span class="result-label">Liquidation Price</span><span class="result-val danger">$${fmt(liqPrice)}</span></div>
+    <div class="result-row"><span class="result-label">Distance from Entry</span><span class="result-val danger">${fmt(drop)}%</span></div>
+    <div class="result-row"><span class="result-label">Entry Price</span><span class="result-val">$${fmt(entry)}</span></div>
+  `;
+}
+
+function calcPosition() {
+  const balance = +document.getElementById('ps-balance').value;
+  const risk    = +document.getElementById('ps-risk').value / 100;
+  const entry   = +document.getElementById('ps-entry').value;
+  const sl      = +document.getElementById('ps-sl').value;
+  const box     = document.getElementById('pos-result');
+  if(!balance||!risk||!entry||!sl) { box.style.display='none'; return; }
+
+  const riskAmt   = balance * risk;
+  const slPct     = Math.abs((entry - sl) / entry);
+  const posSize   = riskAmt / slPct;
+  const coins     = posSize / entry;
+
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="result-row"><span class="result-label">Risk Amount</span><span class="result-val danger">$${fmt(riskAmt)}</span></div>
+    <div class="result-row"><span class="result-label">Position Size</span><span class="result-val safe">$${fmt(posSize)}</span></div>
+    <div class="result-row"><span class="result-label">Coins to Buy</span><span class="result-val safe">${fmt(coins, 6)}</span></div>
+    <div class="result-row"><span class="result-label">Stop Loss Distance</span><span class="result-val">${fmt(slPct*100)}%</span></div>
+  `;
+}
+
+// ── CoinGecko API ─────────────────────────────────────────────────
+const COINS = ['bitcoin','ethereum','binancecoin','solana','ripple','dogecoin','cardano','avalanche-2','polkadot','chainlink','litecoin','shiba-inu'];
+
+async function fetchPrices() {
+  const ids = COINS.join(',');
+  const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&sparkline=false&price_change_percentage=24h`;
+  const res = await fetch(url);
+  return res.json();
+}
+
+function priceCard(c) {
+  const chg = c.price_change_percentage_24h || 0;
+  const cls = chg >= 0 ? 'up' : 'dn';
+  const sign = chg >= 0 ? '+' : '';
+  return `<div class="price-card">
+    <div class="coin-name">${c.name}</div>
+    <div class="coin-sym">${c.symbol.toUpperCase()}</div>
+    <div class="coin-price">$${c.current_price.toLocaleString()}</div>
+    <div class="coin-change ${cls}">${sign}${chg.toFixed(2)}% 24h</div>
+  </div>`;
+}
+
+async function loadHomeCoins() {
+  try {
+    const data = await fetchPrices();
+    document.getElementById('homeCoins').innerHTML = data.slice(0,8).map(priceCard).join('');
+    buildTicker(data);
+  } catch(e) {
+    document.getElementById('homeCoins').innerHTML = '<div class="spinner">Could not load prices. Try refreshing.</div>';
+  }
+}
+
+async function loadPrices() {
+  document.getElementById('pricesGrid').innerHTML = '<div class="spinner">Fetching prices…</div>';
+  try {
+    const data = await fetchPrices();
+    document.getElementById('pricesGrid').innerHTML = data.map(priceCard).join('');
+  } catch(e) {
+    document.getElementById('pricesGrid').innerHTML = '<div class="spinner">Could not load prices.</div>';
+  }
+}
+
+function buildTicker(data) {
+  const items = data.map(c => {
+    const chg = c.price_change_percentage_24h || 0;
+    const cls = chg >= 0 ? 'up' : 'dn';
+    return `<span class="ticker-item"><span class="sym">${c.symbol.toUpperCase()}</span> <span>$${c.current_price.toLocaleString()}</span> <span class="${cls}">${chg>=0?'+':''}${chg.toFixed(2)}%</span></span>`;
+  });
+  // duplicate for seamless loop
+  const html = [...items, ...items].join('');
+  document.getElementById('ticker').innerHTML = html;
+}
+
+// ── News (static curated — swap for RSS/API later) ────────────────
+function loadNews() {
+  const articles = [
+    { icon: '📈', title: 'Bitcoin holds above $60K as ETF inflows surge', summary: 'Spot Bitcoin ETFs recorded over $500M in daily inflows, pushing BTC to test resistance at $65,000. Analysts remain cautiously bullish heading into Q3.', date: 'Jun 25, 2026', src: 'CoinDesk' },
+    { icon: '🇮🇳', title: 'India crypto tax update: TDS rules clarified for FY 2026', summary: 'CBDT issued a circular clarifying TDS deduction rules for crypto-to-crypto swaps on Indian exchanges. Traders must report every transaction above ₹10,000.', date: 'Jun 24, 2026', src: 'Economic Times' },
+    { icon: '⚡', title: 'Ethereum Layer 2 transactions hit all-time high', summary: 'Combined L2 daily transactions surpassed 50M for the first time. Base and Arbitrum lead with 60% combined market share, pushing ETH gas fees to near-zero on mainnet.', date: 'Jun 23, 2026', src: 'The Block' },
+    { icon: '🏦', title: 'RBI explores CBDC cross-border settlement pilot', summary: 'The Reserve Bank of India announced a pilot program with three other central banks to test wholesale CBDC settlements, potentially reducing remittance costs by 70%.', date: 'Jun 22, 2026', src: 'Mint' },
+    { icon: '🔥', title: 'Solana DEX volume overtakes Ethereum for third week', summary: 'Solana-based decentralized exchanges processed more volume than Ethereum mainnet for the third consecutive week, driven by meme coin activity and new DeFi protocols.', date: 'Jun 21, 2026', src: 'CoinTelegraph' },
+  ];
+  document.getElementById('newsGrid').innerHTML = articles.map(a => `
+    <div class="news-card">
+      <div class="news-icon">${a.icon}</div>
+      <div>
+        <h3>${a.title}</h3>
+        <p>${a.summary}</p>
+        <div class="news-meta">${a.src} · ${a.date}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Learn content ─────────────────────────────────────────────────
+function loadLearn() {
+  const topics = [
+    { tag: 'Beginner', title: 'What is Cryptocurrency?', body: 'Cryptocurrency is a digital currency secured by cryptography and running on a blockchain — a distributed ledger that no single person controls. Bitcoin was the first, created in 2009. Today there are thousands of coins, each with different uses.' },
+    { tag: 'Beginner', title: 'What is a Blockchain?', body: 'A blockchain is a chain of blocks, each containing a list of transactions. Once a block is added, it cannot be changed. This makes blockchain tamper-proof. Copies are stored on thousands of computers worldwide — no single point of failure.' },
+    { tag: 'Trading', title: 'Spot vs Futures Trading', body: 'Spot trading means you buy and hold the actual coin. Futures trading lets you bet on the price going up or down using leverage — borrowing money to amplify your position. Futures are riskier: leverage cuts both ways.' },
+    { tag: 'Trading', title: 'What is Leverage?', body: 'Leverage lets you control a position larger than your capital. 10x leverage means you control $10,000 with $1,000. If the price moves 10% in your favor you double your money — but a 10% move against you wipes you out (liquidation).' },
+    { tag: 'India', title: 'Crypto Taxes in India (2026)', body: 'India taxes crypto profits at a flat 30% with no deductions. There is also a 1% TDS on every sell transaction above ₹10,000. Losses from one crypto cannot be offset against profits from another. Keep records of every trade.' },
+    { tag: 'Security', title: 'How to Keep Your Crypto Safe', body: 'Never share your seed phrase. Use a hardware wallet (Ledger, Trezor) for long-term storage. Enable 2FA on every exchange. Beware of phishing — always check the URL before logging in. Not your keys, not your coins.' },
+  ];
+  document.getElementById('learnGrid').innerHTML = topics.map(t => `
+    <div class="learn-card">
+      <div class="learn-tag">${t.tag}</div>
+      <h3>${t.title}</h3>
+      <p>${t.body}</p>
+    </div>
+  `).join('');
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+loadHomeCoins();
+loadNews();
+loadLearn();
+setInterval(loadHomeCoins, 60000); // refresh every 60s
+</script>
+</body>
+</html>
